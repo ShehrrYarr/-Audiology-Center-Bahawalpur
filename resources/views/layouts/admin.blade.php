@@ -1,0 +1,91 @@
+@php
+    $labName = \App\Support\Settings::labName();
+    $nav = [
+        ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'chart'],
+        ['route' => 'admin.appointments', 'label' => 'Bookings', 'icon' => 'list'],
+        ['route' => 'admin.schedule', 'label' => 'Schedule', 'icon' => 'calendar'],
+        ['route' => 'admin.settings', 'label' => 'Settings', 'icon' => 'settings'],
+    ];
+@endphp
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0e3a36">
+    <title>{{ isset($title) ? $title.' · ' : '' }}Admin · {{ $labName }}</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23145a54'/%3E%3Cpath d='M11 13a6 6 0 1 1 12 0c0 3-2 4-3 5.5S19 22 19 23a3.5 3.5 0 0 1-6.5 1.6' fill='none' stroke='%23f7f3ec' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <script>document.documentElement.classList.add('js')</script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+</head>
+<body class="min-h-dvh bg-[#f3f1ec]">
+    @auth
+        <div class="lg:grid lg:min-h-dvh lg:grid-cols-[16rem_1fr]">
+            {{-- Sidebar (desktop) --}}
+            <aside class="sticky top-0 hidden h-dvh flex-col bg-sea-900 p-5 text-paper lg:flex">
+                <a href="{{ route('admin.dashboard') }}" wire:navigate class="mb-8 block"><x-logo :name="$labName" light /></a>
+                <nav class="grid gap-1" aria-label="Admin">
+                    @foreach ($nav as $item)
+                        <a href="{{ route($item['route']) }}" wire:navigate
+                           @class([
+                               'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition',
+                               'bg-white/10 text-white' => request()->routeIs($item['route']),
+                               'text-paper/60 hover:bg-white/5 hover:text-white' => ! request()->routeIs($item['route']),
+                           ])>
+                            <x-icon :name="$item['icon']" class="size-5" /> {{ $item['label'] }}
+                        </a>
+                    @endforeach
+                </nav>
+                <div class="mt-auto grid gap-1 border-t border-white/10 pt-4">
+                    <a href="{{ route('home') }}" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-paper/60 hover:bg-white/5 hover:text-white">
+                        <x-icon name="external" class="size-5" /> View website
+                    </a>
+                    <form method="POST" action="{{ route('admin.logout') }}">
+                        @csrf
+                        <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-paper/60 hover:bg-white/5 hover:text-white">
+                            <x-icon name="logout" class="size-5" /> Log out
+                        </button>
+                    </form>
+                    <p class="mt-2 truncate px-3 text-xs text-paper/40">{{ auth()->user()->email }}</p>
+                </div>
+            </aside>
+
+            {{-- Top bar (mobile) --}}
+            <header class="sticky top-0 z-30 flex h-14 items-center justify-between bg-sea-900 px-4 text-paper lg:hidden">
+                <x-logo :name="$labName" light class="scale-90 origin-left" />
+                <form method="POST" action="{{ route('admin.logout') }}">
+                    @csrf
+                    <button class="grid size-10 place-items-center rounded-full text-paper/70 hover:bg-white/10" aria-label="Log out"><x-icon name="logout" /></button>
+                </form>
+            </header>
+
+            <main class="min-w-0 px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
+                {{ $slot }}
+            </main>
+
+            {{-- Bottom tabs (mobile) --}}
+            <nav class="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-ink/5 bg-white/95 pt-1.5 backdrop-blur lg:hidden" aria-label="Admin">
+                @foreach ($nav as $item)
+                    <a href="{{ route($item['route']) }}" wire:navigate
+                       @class([
+                           'flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold',
+                           'text-sea-700' => request()->routeIs($item['route']),
+                           'text-ink/45' => ! request()->routeIs($item['route']),
+                       ])>
+                        <span @class(['grid h-7 w-12 place-items-center rounded-full transition', 'bg-sea-100' => request()->routeIs($item['route'])])>
+                            <x-icon :name="$item['icon']" class="size-5" />
+                        </span>
+                        {{ $item['label'] }}
+                    </a>
+                @endforeach
+            </nav>
+        </div>
+    @else
+        <main>{{ $slot }}</main>
+    @endauth
+
+    @livewireScripts
+</body>
+</html>

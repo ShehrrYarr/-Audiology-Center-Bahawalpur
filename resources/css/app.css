@@ -1,0 +1,176 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource/noto-nastaliq-urdu/400.css';
+@import '@fontsource/noto-nastaliq-urdu/700.css';
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/livewire/src/**/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../../app/**/*.php';
+
+@custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *));
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+    --font-urdu: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+
+    /* Brand: deep sea teal + warm coral on a soft paper background */
+    --color-ink: #0f2427;
+    --color-paper: #f7f3ec;
+    --color-sand: #ece3d3;
+    --color-sea-50: #eef8f6;
+    --color-sea-100: #d5eeea;
+    --color-sea-200: #a9ddd4;
+    --color-sea-300: #74c4b8;
+    --color-sea-400: #43a79a;
+    --color-sea-500: #258b7f;
+    --color-sea-600: #187168;
+    --color-sea-700: #145a54;
+    --color-sea-800: #124944;
+    --color-sea-900: #0e3a36;
+    --color-coral-50: #fff3ee;
+    --color-coral-100: #ffe2d6;
+    --color-coral-200: #ffc4ad;
+    --color-coral-300: #ff9e7d;
+    --color-coral-400: #fb7a52;
+    --color-coral-500: #ee5a30;
+    --color-coral-600: #d44620;
+
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --animate-ring: ring 3.6s var(--ease-spring) infinite;
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-wave: wave 9s linear infinite;
+    --animate-marquee: marquee 40s linear infinite;
+    --animate-draw: draw 2.4s var(--ease-spring) forwards;
+    --animate-pop: pop 0.5s var(--ease-spring) both;
+
+    @keyframes ring {
+        0% { transform: scale(0.55); opacity: 0.7; }
+        80%, 100% { transform: scale(1.55); opacity: 0; }
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    @keyframes wave {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+    }
+    @keyframes marquee {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+    }
+    @keyframes draw {
+        to { stroke-dashoffset: 0; }
+    }
+    @keyframes pop {
+        0% { transform: scale(0.85); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-paper text-ink font-sans antialiased;
+        text-rendering: optimizeLegibility;
+        overflow-x: clip;
+    }
+
+    [x-cloak] { display: none !important; }
+
+    :focus-visible { @apply outline-2 outline-offset-2 outline-sea-500; }
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition duration-300 select-none disabled:cursor-not-allowed disabled:opacity-50;
+    transition-timing-function: var(--ease-spring);
+}
+
+@utility field {
+    @apply block w-full rounded-2xl border-0 bg-white px-4 py-3.5 text-base text-ink ring-1 ring-ink/10 transition placeholder:text-ink/35 focus:ring-2 focus:ring-sea-500 focus:outline-none;
+}
+
+@layer components {
+    .container-x { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+
+    .btn-primary { @apply btn bg-coral-500 text-white shadow-lg shadow-coral-500/25 hover:-translate-y-0.5 hover:bg-coral-600 active:translate-y-0; }
+    .btn-dark { @apply btn bg-ink text-paper hover:-translate-y-0.5 hover:bg-sea-900 active:translate-y-0; }
+    .btn-ghost { @apply btn bg-white/70 text-ink ring-1 ring-ink/10 backdrop-blur hover:bg-white; }
+    .btn-whatsapp { @apply btn bg-[#1faa53] text-white shadow-lg shadow-[#1faa53]/25 hover:-translate-y-0.5 hover:bg-[#178f45]; }
+
+    .card { @apply rounded-3xl bg-white ring-1 ring-ink/5 shadow-[0_1px_2px_rgba(15,36,39,.04),0_12px_32px_-12px_rgba(15,36,39,.12)]; }
+
+    .eyebrow { @apply inline-flex items-center gap-2 rounded-full bg-sea-100/80 px-3 py-1 text-xs font-semibold tracking-wide text-sea-800 uppercase; }
+    [lang='ur'] .eyebrow { @apply normal-case tracking-normal; }
+
+    .field-label { @apply mb-1.5 block text-sm font-semibold text-ink/80; }
+    .field-error { @apply mt-1.5 text-sm font-medium text-coral-600; }
+
+    /* Scroll reveal, driven by Alpine x-intersect. Hidden only once JS is running. */
+    .js .reveal {
+        opacity: 0;
+        transform: translateY(28px);
+        transition: opacity 0.9s var(--ease-spring), transform 0.9s var(--ease-spring);
+        transition-delay: var(--d, 0ms);
+    }
+    .js .reveal.is-visible { opacity: 1; transform: none; }
+
+    .draw-path { stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+    .js .is-visible .draw-path, .no-reveal .draw-path { animation: var(--animate-draw); animation-delay: var(--d, 0ms); }
+
+    .marquee-mask { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+
+    .grain {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+    }
+
+    .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+/* Urdu: Nastaliq everywhere, with the extra line height it needs.
+   Unlayered on purpose so it beats the font-display / font-sans utilities. */
+[lang='ur'] body,
+[lang='ur'] .font-display,
+[lang='ur'] .font-sans,
+[lang='ur'] input,
+[lang='ur'] textarea,
+[lang='ur'] select,
+[lang='ur'] button {
+    font-family: var(--font-urdu);
+}
+html[lang='ur'] { font-size: 106.25%; }
+[lang='ur'] body { line-height: 2.1; }
+[lang='ur'] h1, [lang='ur'] h2, [lang='ur'] h3 { line-height: 1.9; letter-spacing: 0; font-weight: 700; }
+[lang='ur'] .italic { font-style: normal; }
+/* Latin-only bits (codes, references, phone numbers) keep the Latin font */
+[lang='ur'] .latin, [lang='ur'] .latin * { font-family: var(--font-sans); line-height: 1.5; }
+
+/* The lab name is an English brand name: keep its own font in Urdu mode */
+[lang='ur'] .logo-name { font-family: var(--font-display); line-height: 1.15; letter-spacing: -0.01em; }
+
+[dir='rtl'] .flip-rtl { transform: scaleX(-1); }
+[dir='rtl'] .animate-marquee { animation-direction: reverse; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .js .reveal { opacity: 1; transform: none; }
+    .draw-path { stroke-dashoffset: 0; }
+}
