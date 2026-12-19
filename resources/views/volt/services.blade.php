@@ -83,6 +83,15 @@ new #[Layout('layouts.app')] #[Title('Services')] class extends Component
     </div>
 
     <div class="container-x pt-8 pb-32" wire:loading.class="opacity-60" wire:target="search,setCategory,category">
+        <a href="{{ route('hearing-test') }}" wire:navigate
+           class="card group mb-10 flex items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:ring-sea-500 sm:p-6">
+            <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-sea-600 text-white"><x-icon name="ear" class="size-7" /></span>
+            <span class="min-w-0 flex-1">
+                <span class="block font-semibold">{{ __('Free online hearing test') }}</span>
+                <span class="mt-0.5 block text-sm text-ink/60">{{ __('Not sure which test you need? Check your hearing at home in about 3 minutes.') }}</span>
+            </span>
+            <x-icon name="arrow-right" class="size-5 shrink-0 text-ink/30 transition group-hover:text-sea-600 flip-rtl" />
+        </a>
         @forelse ($groups as $g => $group)
             <section class="mb-14" wire:key="cat-{{ $group['category']->id }}">
                 <div class="mb-5 flex items-center gap-4">

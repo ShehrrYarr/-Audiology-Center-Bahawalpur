@@ -197,6 +197,34 @@ new #[Layout('layouts.app')] #[Title('Hearing tests & care')] class extends Comp
         </div>
     </section>
 
+    {{-- ───────────── Free hearing test ───────────── --}}
+    <section class="container-x pb-20 sm:pb-28">
+        <div x-data x-intersect.once="$el.classList.add('is-visible')"
+             class="reveal relative grid items-center gap-8 overflow-hidden rounded-[2.5rem] bg-white p-6 ring-1 ring-ink/5 sm:p-10 md:grid-cols-[1.2fr_1fr]">
+            <div class="relative">
+                <p class="eyebrow">{{ __('Free · about 3 minutes') }}</p>
+                <h2 class="font-display mt-4 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{{ __('Not sure about your hearing? Try our free online test.') }}</h2>
+                <p class="mt-3 max-w-md text-ink/65">{{ __('Seven quick questions and a few soft beeps in each ear, on your own phone with headphones. You’ll see straight away whether a full test would help.') }}</p>
+                <a href="{{ route('hearing-test') }}" wire:navigate class="btn-primary mt-6 !px-6 !py-3.5">
+                    <x-icon name="ear" /> {{ __('Take the free test') }}
+                </a>
+            </div>
+            {{-- Headphones with sound rings --}}
+            <div class="relative mx-auto grid aspect-square w-full max-w-[16rem] place-items-center" aria-hidden="true">
+                @foreach ([0, 1, 2] as $ring)
+                    <div class="absolute size-full rounded-full border-2 border-sea-500/20 animate-ring" style="animation-delay: {{ $ring * 1.1 }}s"></div>
+                @endforeach
+                <div class="grid size-36 place-items-center rounded-full bg-sea-600 text-white shadow-xl animate-float">
+                    <svg viewBox="0 0 64 64" class="size-20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 38v-6a20 20 0 0 1 40 0v6"/>
+                        <rect x="8" y="36" width="12" height="18" rx="5" fill="currentColor" fill-opacity=".25"/>
+                        <rect x="44" y="36" width="12" height="18" rx="5" fill="currentColor" fill-opacity=".25"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
     {{-- ───────────── How it works ───────────── --}}
     <section class="relative overflow-hidden bg-sea-900 py-20 text-paper sm:py-28">
         <div class="grain pointer-events-none absolute inset-0"></div>

@@ -172,6 +172,7 @@ new #[Layout('layouts.admin')] #[Title('Bookings')] class extends Component
                             <td class="max-w-64 px-4 py-3">
                                 <p class="truncate">{{ $a->services->map(fn ($s) => $s->code ?: $s->tr('name', 'en'))->implode(', ') }}</p>
                                 @if ($a->prescription_path)<p class="text-xs text-sea-700">📎 Prescription</p>@endif
+                                @if ($a->screening)<p class="text-xs text-sea-700">🎧 Online test</p>@endif
                             </td>
                             <td class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap ring-1 {{ $a->status->badge() }}">{{ $a->status->label('en') }}</span></td>
                             <td class="px-4 py-3 font-mono text-xs text-ink/50">{{ $a->reference }}</td>
@@ -248,6 +249,43 @@ new #[Layout('layouts.admin')] #[Title('Bookings')] class extends Component
                         @endforeach
                     </ul>
                 </div>
+
+                @if ($selected->screening)
+                    @php
+                        $scr = $selected->screening;
+                        $scrTone = match ($scr['level'] ?? '') {
+                            \App\Support\HearingScreen::CLEAR => 'bg-sea-100 text-sea-800',
+                            \App\Support\HearingScreen::CHECK => 'bg-amber-100 text-amber-800',
+                            default => 'bg-coral-100 text-coral-600',
+                        };
+                    @endphp
+                    <div class="card mt-3 p-4 text-sm">
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-xs font-semibold text-ink/50">Online hearing test</p>
+                            <p class="text-xs text-ink/40">{{ \Illuminate\Support\Carbon::parse($scr['taken_at'])->format('j M Y, g:i a') }}</p>
+                        </div>
+                        <p class="mt-2 inline-block rounded-full px-3 py-1 text-xs font-bold {{ $scrTone }}">{{ \App\Support\HearingScreen::levelLabel($scr['level'], 'en') }}</p>
+                        <table class="mt-3 w-full text-xs">
+                            <thead><tr class="text-ink/45"><th class="pb-1 text-start font-semibold">Pitch</th><th class="pb-1 font-semibold">Right</th><th class="pb-1 font-semibold">Left</th></tr></thead>
+                            <tbody>
+                                @foreach (collect(\App\Support\HearingScreen::FREQUENCIES)->sort() as $hz)
+                                    <tr class="border-t border-ink/5">
+                                        <td class="py-1.5 tabular-nums">{{ number_format($hz) }} Hz</td>
+                                        @foreach (['right', 'left'] as $ear)
+                                            <td class="py-1.5 text-center font-semibold {{ ($scr['tones'][$ear][$hz] ?? false) ? 'text-sea-700' : 'text-coral-600' }}">{{ ($scr['tones'][$ear][$hz] ?? false) ? 'Heard' : 'Missed' }}</td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                        <ul class="mt-3 grid gap-1 text-xs">
+                            @foreach (\App\Support\HearingScreen::QUESTIONS as $key => $question)
+                                <li class="flex justify-between gap-3"><span class="text-ink/55">{{ $question }}</span><span @class(['shrink-0 font-semibold', 'text-coral-600' => ($scr['answers'][$key] ?? 0) > 0])>{{ \App\Support\HearingScreen::answerLabel($scr['answers'][$key] ?? 0, 'en') }}</span></li>
+                            @endforeach
+                        </ul>
+                        <p class="mt-3 text-[11px] text-ink/40">Self-administered screening on the patient’s own device, uncalibrated. Not a diagnostic result.</p>
+                    </div>
+                @endif
 
                 @if ($selected->notes)
                     <div class="card mt-3 p-4 text-sm"><p class="text-xs font-semibold text-ink/50">Patient’s note</p><p class="mt-1 whitespace-pre-line">{{ $selected->notes }}</p></div>

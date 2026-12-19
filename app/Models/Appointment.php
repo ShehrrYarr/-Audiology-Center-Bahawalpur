@@ -18,6 +18,7 @@ class Appointment extends Model
             'preferred_date' => 'date',
             'status' => AppointmentStatus::class,
             'age' => 'integer',
+            'screening' => 'array',
         ];
     }
 

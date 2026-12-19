@@ -6,6 +6,7 @@
     $nav = [
         ['route' => 'home', 'label' => __('Home')],
         ['route' => 'services', 'label' => __('Services')],
+        ['route' => 'hearing-test', 'label' => __('Free hearing test')],
         ['route' => 'track', 'label' => __('Track booking')],
     ];
     $whatsapp = Settings::whatsappLink();
@@ -39,11 +40,11 @@
                 <x-logo :name="$labName" />
             </a>
 
-            <nav class="hidden items-center gap-1 md:flex" aria-label="{{ __('Main') }}">
+            <nav class="hidden items-center gap-1 lg:flex" aria-label="{{ __('Main') }}">
                 @foreach ($nav as $item)
                     <a href="{{ route($item['route']) }}" wire:navigate
                        @class([
-                           'rounded-full px-4 py-2 text-sm font-semibold transition',
+                           'rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap transition xl:px-4',
                            'bg-ink/5 text-ink' => request()->routeIs($item['route']),
                            'text-ink/60 hover:text-ink' => ! request()->routeIs($item['route']),
                        ])>{{ $item['label'] }}</a>
@@ -64,7 +65,7 @@
                 <a href="{{ route('book') }}" wire:navigate class="btn-primary hidden !py-2.5 sm:inline-flex">
                     {{ __('Book appointment') }}
                 </a>
-                <button type="button" class="grid size-10 place-items-center rounded-full ring-1 ring-ink/10 md:hidden"
+                <button type="button" class="grid size-10 place-items-center rounded-full ring-1 ring-ink/10 lg:hidden"
                         @click="open = true" :aria-expanded="open" aria-label="{{ __('Open menu') }}">
                     <x-icon name="menu" />
                 </button>
@@ -73,7 +74,7 @@
 
         {{-- Mobile menu --}}
         <template x-teleport="body">
-            <div x-show="open" x-cloak class="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
+            <div x-show="open" x-cloak class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
                 <div x-show="open" x-transition.opacity.duration.300ms class="absolute inset-0 bg-ink/40 backdrop-blur-sm" @click="open = false"></div>
                 <div x-show="open"
                      x-transition:enter="transition duration-500 ease-[cubic-bezier(.22,1,.36,1)]"
@@ -124,6 +125,7 @@
                 <h2 class="text-xs font-semibold tracking-widest text-paper/50 uppercase">{{ __('Explore') }}</h2>
                 <ul class="mt-4 grid gap-2.5 text-sm">
                     <li><a href="{{ route('services') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('All services') }}</a></li>
+                    <li><a href="{{ route('hearing-test') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('Free hearing test') }}</a></li>
                     <li><a href="{{ route('book') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('Book appointment') }}</a></li>
                     <li><a href="{{ route('track') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('Track booking') }}</a></li>
                 </ul>

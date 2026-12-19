@@ -4,6 +4,7 @@ use App\Actions\CreateAppointment;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Services\BookingCalendar;
+use App\Support\HearingScreen;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
@@ -41,7 +42,10 @@ new #[Layout('layouts.app')] #[Title('Book an appointment')] class extends Compo
     public string $notes = '';
     public $prescription = null;
 
-    /** Honeypot: real people never see or fill this. */
+    /** Whether the online hearing test result in the session goes with this booking. */
+    public bool $withScreening = false;
+
+        /** Honeypot: real people never see or fill this. */
     public string $website = '';
 
     public function mount(): void
@@ -52,6 +56,13 @@ new #[Layout('layouts.app')] #[Title('Book an appointment')] class extends Compo
         }
 
         $this->month = app(BookingCalendar::class)->firstBookableDate()->format('Y-m');
+        $this->withScreening = HearingScreen::isFresh(session('hearing_screen'));
+    }
+
+    public function removeScreening(): void
+    {
+        session()->forget('hearing_screen');
+        $this->withScreening = false;
     }
 
     // ── Navigation ────────────────────────────────────────────
@@ -190,6 +201,7 @@ new #[Layout('layouts.app')] #[Title('Book an appointment')] class extends Compo
                 'referring_doctor' => $this->referring_doctor,
                 'notes' => $this->notes,
                 'preferred_date' => $this->date,
+                'screening' => $this->withScreening && HearingScreen::isFresh(session('hearing_screen')) ? session('hearing_screen') : null,
             ], array_map('intval', $this->selected), $this->prescription);
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->step = 2;
@@ -198,6 +210,7 @@ new #[Layout('layouts.app')] #[Title('Book an appointment')] class extends Compo
         }
 
         session()->push('booked_references', $appointment->reference);
+        session()->forget('hearing_screen');
 
         return $this->redirectRoute('booking.confirmed', ['reference' => $appointment->reference], navigate: true);
     }
@@ -236,6 +249,13 @@ new #[Layout('layouts.app')] #[Title('Book an appointment')] class extends Compo
     <div class="mb-6 sm:mb-8">
         <h1 class="font-display text-3xl font-semibold tracking-tight sm:text-5xl">{{ __('Book an appointment') }}</h1>
         <p class="mt-1.5 text-sm text-ink/60 sm:text-base">{{ __('No account or payment needed. We’ll call you to confirm the time.') }}</p>
+        @if ($withScreening)
+            <div class="mt-4 flex items-start gap-3 rounded-2xl bg-sea-100/70 px-4 py-3 text-sm text-sea-800">
+                <x-icon name="ear" class="mt-0.5 size-5 shrink-0" />
+                <p class="flex-1">{{ __('Your online hearing test result will be sent with this booking, and we’ve ticked the tests we suggest. You can change them.') }}</p>
+                <button type="button" wire:click="removeScreening" class="shrink-0 font-semibold underline underline-offset-2">{{ __('Don’t send it') }}</button>
+            </div>
+        @endif
 
         <ol class="mt-6 grid grid-cols-4 gap-2" aria-label="{{ __('Progress') }}">
             @foreach ($stepLabels as $n => $label)

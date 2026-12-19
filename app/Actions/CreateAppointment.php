@@ -16,7 +16,7 @@ class CreateAppointment
     public function __construct(private BookingCalendar $calendar) {}
 
     /**
-     * @param  array{patient_name: string, phone: string, age: int, age_unit: string, gender: string, referring_doctor: ?string, notes: ?string, preferred_date: string}  $data
+     * @param  array{patient_name: string, phone: string, age: int, age_unit: string, gender: string, referring_doctor: ?string, notes: ?string, preferred_date: string, screening?: ?array}  $data
      * @param  array<int>  $serviceIds
      */
     public function handle(array $data, array $serviceIds, ?UploadedFile $prescription = null): Appointment
@@ -45,6 +45,7 @@ class CreateAppointment
                     'notes' => filled($data['notes'] ?? null) ? trim($data['notes']) : null,
                     'preferred_date' => $date->toDateString(),
                     'prescription_path' => $path,
+                    'screening' => $data['screening'] ?? null,
                     'status' => AppointmentStatus::Pending,
                     'locale' => app()->getLocale(),
                 ]);
