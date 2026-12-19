@@ -141,6 +141,10 @@ new #[Layout('layouts.app')] #[Title('Hearing tests & care')] class extends Comp
         </div>
 
         <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @php
+                // Where the subject sits in each photo, so the crop keeps it in view.
+                $photoFocus = ['audiology' => '58% 50%', 'screening' => '50% 35%', 'cochlear-implant' => '78% 45%', 'hearing-aid' => '55% 40%', 'therapy' => '50% 55%'];
+            @endphp
             @foreach ($categories as $i => $category)
                 <a href="{{ route('services', ['category' => $category->slug]) }}" wire:navigate
                    x-data x-intersect.once="$el.classList.add('is-visible')"
@@ -149,7 +153,16 @@ new #[Layout('layouts.app')] #[Title('Hearing tests & care')] class extends Comp
                        'reveal card group relative flex flex-col overflow-hidden p-5 transition-all duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-sea-900/10 sm:p-6',
                        'lg:row-span-2' => $i === 0,
                    ])>
-                    <x-category-art :icon="$category->icon" :tone="$category->tone" :class="\Illuminate\Support\Arr::toCssClasses(['w-full transition-transform duration-700 group-hover:scale-[1.03]', 'aspect-[4/3] lg:aspect-[4/5]' => $i === 0, 'aspect-[16/9]' => $i !== 0])" />
+                    <div @class(['relative w-full overflow-hidden rounded-2xl bg-sand', 'aspect-[4/3] lg:aspect-[4/5]' => $i === 0, 'aspect-[16/9]' => $i !== 0])>
+                        <img src="{{ asset('images/photos/'.$category->slug.'.webp') }}" alt="{{ $category->tr('name') }}"
+                             loading="lazy" decoding="async"
+                             class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
+                             style="object-position: {{ $photoFocus[$category->slug] ?? '50% 50%' }}">
+                        <div class="absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent"></div>
+                        <span class="absolute start-3 bottom-3 block size-12 overflow-hidden rounded-xl shadow-lg ring-2 ring-white">
+                            <x-category-art :icon="$category->icon" :tone="$category->tone" class="size-full !rounded-none" />
+                        </span>
+                    </div>
                     <div class="mt-5 flex items-start justify-between gap-4">
                         <div>
                             <h3 class="font-display text-2xl font-semibold tracking-tight">{{ $category->tr('name') }}</h3>
@@ -229,20 +242,19 @@ new #[Layout('layouts.app')] #[Title('Hearing tests & care')] class extends Comp
 
         <div class="no-scrollbar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             @foreach ([
-                ['label' => __('Newborns'), 'age' => __('0–12 months'), 'body' => __('Gentle screening while baby sleeps: OAEs and ABR/BERA.'), 'bg' => 'bg-coral-100', 'fg' => 'text-coral-600', 'size' => 46],
-                ['label' => __('Children'), 'age' => __('1–12 years'), 'body' => __('Play-based behavioural tests, tympanometry and school screening.'), 'bg' => 'bg-amber-100', 'fg' => 'text-amber-700', 'size' => 58],
-                ['label' => __('Adults'), 'age' => __('13–59 years'), 'body' => __('PTA, speech tests, pre-employment checks and tinnitus care.'), 'bg' => 'bg-sea-100', 'fg' => 'text-sea-700', 'size' => 70],
-                ['label' => __('Seniors'), 'age' => __('60+ years'), 'body' => __('Full hearing loss assessment, hearing aid fitting and after-care.'), 'bg' => 'bg-indigo-100', 'fg' => 'text-indigo-700', 'size' => 66],
+                ['label' => __('Newborns'), 'age' => __('0–12 months'), 'body' => __('Gentle screening while baby sleeps: OAEs and ABR/BERA.'), 'photo' => 'age-newborns', 'focus' => '50% 35%', 'fg' => 'text-coral-600'],
+                ['label' => __('Children'), 'age' => __('1–12 years'), 'body' => __('Play-based behavioural tests, tympanometry and school screening.'), 'photo' => 'age-children', 'focus' => '50% 30%', 'fg' => 'text-amber-700'],
+                ['label' => __('Adults'), 'age' => __('13–59 years'), 'body' => __('PTA, speech tests, pre-employment checks and tinnitus care.'), 'photo' => 'age-adults', 'focus' => '50% 30%', 'fg' => 'text-sea-700'],
+                ['label' => __('Seniors'), 'age' => __('60+ years'), 'body' => __('Full hearing loss assessment, hearing aid fitting and after-care.'), 'photo' => 'age-seniors', 'focus' => '50% 40%', 'fg' => 'text-indigo-700'],
             ] as $i => $group)
                 <div x-data x-intersect.once="$el.classList.add('is-visible')" style="--d: {{ $i * 100 }}ms"
                      class="reveal card w-[78%] shrink-0 snap-start p-5 sm:w-auto">
-                    <div class="relative flex h-32 items-end justify-center overflow-hidden rounded-2xl {{ $group['bg'] }}">
-                        <svg viewBox="0 0 100 100" class="h-full {{ $group['fg'] }}" fill="currentColor" aria-hidden="true">
-                            @php $s = $group['size']; $head = $s * 0.22; @endphp
-                            <circle cx="50" cy="{{ 100 - $s + $head }}" r="{{ $head }}" opacity=".9"/>
-                            <path d="M{{ 50 - $s * 0.32 }} 100c0-{{ $s * 0.42 }} {{ $s * 0.14 }}-{{ $s * 0.5 }} {{ $s * 0.32 }}-{{ $s * 0.5 }}s{{ $s * 0.32 }} {{ $s * 0.08 }} {{ $s * 0.32 }} {{ $s * 0.5 }}" opacity=".55"/>
-                        </svg>
-                        <span class="absolute top-3 start-3 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-bold {{ $group['fg'] }}">{{ $group['age'] }}</span>
+                    <div class="group relative h-44 overflow-hidden rounded-2xl bg-sand">
+                        <img src="{{ asset('images/photos/'.$group['photo'].'.webp') }}" alt="{{ $group['label'] }}"
+                             loading="lazy" decoding="async"
+                             class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
+                             style="object-position: {{ $group['focus'] }}">
+                        <span class="absolute top-3 start-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold shadow-sm {{ $group['fg'] }}">{{ $group['age'] }}</span>
                     </div>
                     <h3 class="mt-4 text-lg font-semibold">{{ $group['label'] }}</h3>
                     <p class="mt-1 text-sm leading-relaxed text-ink/60">{{ $group['body'] }}</p>
