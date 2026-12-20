@@ -15,6 +15,8 @@ class ServiceSeeder extends Seeder
 {
     public function run(): void
     {
+        $pages = require __DIR__.'/data/service-pages.php';
+
         foreach ($this->catalog() as $catSort => $cat) {
             $category = ServiceCategory::updateOrCreate(
                 ['slug' => $cat['slug']],
@@ -28,13 +30,17 @@ class ServiceSeeder extends Seeder
             );
 
             foreach ($cat['services'] as $sort => $s) {
+                $slug = Str::slug($s['name']['en']);
+
                 Service::updateOrCreate(
-                    ['slug' => Str::slug($s['name']['en'])],
+                    ['slug' => $slug],
                     [
                         'service_category_id' => $category->id,
                         'code' => $s['code'] ?? null,
                         'name' => $s['name'],
                         'summary' => $s['summary'],
+                        'details' => $pages[$slug]['details'] ?? null,
+                        'audience' => $pages[$slug]['audience'] ?? null,
                         'sort' => $sort,
                         'is_active' => true,
                     ],

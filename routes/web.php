@@ -11,6 +11,7 @@ use Livewire\Volt\Volt;
 // Public site
 Volt::route('/', 'home')->name('home');
 Volt::route('/services', 'services')->name('services');
+Volt::route('/services/{slug}', 'service')->name('services.show');
 Volt::route('/hearing-test', 'hearing-test')->name('hearing-test');
 Volt::route('/book', 'book')->name('book');
 Volt::route('/booking/{reference}', 'booking-confirmed')->name('booking.confirmed');

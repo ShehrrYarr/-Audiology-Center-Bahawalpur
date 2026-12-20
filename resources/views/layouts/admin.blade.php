@@ -15,7 +15,9 @@
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#0e3a36">
     <title>{{ isset($title) ? $title.' · ' : '' }}Admin · {{ $labName }}</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23145a54'/%3E%3Cpath d='M11 13a6 6 0 1 1 12 0c0 3-2 4-3 5.5S19 22 19 23a3.5 3.5 0 0 1-6.5 1.6' fill='none' stroke='%23f7f3ec' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('favicon-64.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <script>document.documentElement.classList.add('js')</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles

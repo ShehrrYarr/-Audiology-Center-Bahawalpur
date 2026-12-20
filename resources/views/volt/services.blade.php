@@ -45,7 +45,7 @@ new #[Layout('layouts.app')] #[Title('Services')] class extends Component
 }; ?>
 
 <div x-data="{
-        picked: [],
+        picked: $persist([]).using(sessionStorage).as('picked-services'),
         toggle(slug) { this.picked.includes(slug) ? this.picked = this.picked.filter(s => s !== slug) : this.picked.push(slug) },
         has(slug) { return this.picked.includes(slug) },
         bookUrl() { return '{{ route('book') }}' + (this.picked.length ? '?tests=' + this.picked.join(',') : '') },
@@ -55,7 +55,7 @@ new #[Layout('layouts.app')] #[Title('Services')] class extends Component
         <h1 class="font-display mt-4 max-w-3xl text-4xl leading-tight font-semibold tracking-tight text-balance animate-pop sm:text-6xl" style="animation-delay:.08s">
             {{ __('Find the right test — then book it in one go.') }}
         </h1>
-        <p class="mt-4 max-w-xl text-ink/65 animate-pop" style="animation-delay:.16s">{{ __('Tap the services you need. You can choose more than one and book them together.') }}</p>
+        <p class="mt-4 max-w-xl text-ink/65 animate-pop" style="animation-delay:.16s">{{ __('Tap a service to read more, or press + to add it to your list and book several together.') }}</p>
     </section>
 
     {{-- Filters (sticky under header) --}}
@@ -104,27 +104,36 @@ new #[Layout('layouts.app')] #[Title('Services')] class extends Component
 
                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($group['services'] as $i => $service)
-                        <button type="button" wire:key="svc-{{ $service->id }}"
-                                @click="toggle('{{ $service->slug }}')"
-                                :aria-pressed="has('{{ $service->slug }}')"
-                                x-data x-intersect.once="$el.classList.add('is-visible')" style="--d: {{ min($i, 6) * 60 }}ms"
-                                class="reveal card group relative flex flex-col p-5 text-start transition-all duration-300 hover:-translate-y-0.5"
-                                :class="has('{{ $service->slug }}') ? '!ring-2 !ring-sea-600 !bg-sea-50' : ''">
+                        <article wire:key="svc-{{ $service->id }}"
+                                 x-data x-intersect.once="$el.classList.add('is-visible')" style="--d: {{ min($i, 6) * 60 }}ms"
+                                 class="reveal card group relative flex flex-col p-5 transition-all duration-300 hover:-translate-y-0.5 hover:ring-sea-500"
+                                 :class="has('{{ $service->slug }}') ? '!ring-2 !ring-sea-600 !bg-sea-50' : ''">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     @if ($service->code)
                                         <span class="latin mb-2 inline-block rounded-full bg-coral-100 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-coral-600">{{ $service->code }}</span>
                                     @endif
-                                    <h3 class="text-base leading-snug font-semibold">{{ $service->tr('name') }}</h3>
+                                    <h3 class="text-base leading-snug font-semibold">
+                                        <a href="{{ route('services.show', $service->slug) }}" wire:navigate class="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-sea-500">{{ $service->tr('name') }}</a>
+                                    </h3>
                                 </div>
-                                <span class="grid size-8 shrink-0 place-items-center rounded-full ring-1 transition-all duration-300"
-                                      :class="has('{{ $service->slug }}') ? 'bg-sea-600 ring-sea-600 text-white scale-110' : 'bg-white ring-ink/15 text-ink/40 group-hover:ring-sea-500 group-hover:text-sea-600'">
-                                    <x-icon name="check" class="size-4" stroke="2.6" x-show="has('{{ $service->slug }}')" />
-                                    <x-icon name="plus" class="size-4" stroke="2.2" x-show="!has('{{ $service->slug }}')" />
-                                </span>
+                                <button type="button" @click="toggle('{{ $service->slug }}')"
+                                        :aria-pressed="has('{{ $service->slug }}')"
+                                        aria-label="{{ __('Add :service to my list', ['service' => $service->tr('name')]) }}"
+                                        class="relative z-10 -m-1.5 grid size-11 shrink-0 place-items-center rounded-full">
+                                    <span class="grid size-8 place-items-center rounded-full ring-1 transition-all duration-300"
+                                          :class="has('{{ $service->slug }}') ? 'bg-sea-600 ring-sea-600 text-white scale-110' : 'bg-white ring-ink/15 text-ink/40 hover:ring-sea-500 hover:text-sea-600'">
+                                        <x-icon name="check" class="size-4" stroke="2.6" x-show="has('{{ $service->slug }}')" />
+                                        <x-icon name="plus" class="size-4" stroke="2.2" x-show="!has('{{ $service->slug }}')" />
+                                    </span>
+                                </button>
                             </div>
                             <p class="mt-2 text-sm leading-relaxed text-ink/60">{{ $service->tr('summary') }}</p>
-                        </button>
+                            <span class="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-semibold text-sea-700">
+                                {{ __('Read more') }}
+                                <x-icon name="arrow-right" class="size-4 transition-transform duration-300 group-hover:translate-x-1 flip-rtl" />
+                            </span>
+                        </article>
                     @endforeach
                 </div>
             </section>
@@ -137,18 +146,5 @@ new #[Layout('layouts.app')] #[Title('Services')] class extends Component
         @endforelse
     </div>
 
-    {{-- Selection tray --}}
-    <div x-show="picked.length" x-cloak
-         x-transition:enter="transition duration-500 ease-[cubic-bezier(.22,1,.36,1)]" x-transition:enter-start="translate-y-[150%]"
-         x-transition:leave="transition duration-300" x-transition:leave-end="translate-y-[150%]"
-         class="safe-bottom fixed inset-x-0 bottom-0 z-40 px-4 pt-3">
-        <div class="mx-auto flex max-w-xl items-center gap-3 rounded-full bg-ink p-1.5 ps-5 text-paper shadow-2xl shadow-ink/40">
-            <p class="flex-1 text-sm font-semibold">
-                <span x-text="picked.length" class="latin inline-grid size-6 place-items-center rounded-full bg-coral-500 text-xs font-bold"></span>
-                <span x-text="picked.length === 1 ? @js(__('service selected')) : @js(__('services selected'))"></span>
-            </p>
-            <button type="button" @click="picked = []" class="hidden rounded-full px-3 py-2 text-xs font-semibold text-paper/60 hover:text-paper sm:block">{{ __('Clear') }}</button>
-            <a :href="bookUrl()" wire:navigate class="btn-primary !py-3">{{ __('Continue') }} <x-icon name="arrow-right" class="size-4 flip-rtl" /></a>
-        </div>
-    </div>
+    <x-selection-tray />
 </div>

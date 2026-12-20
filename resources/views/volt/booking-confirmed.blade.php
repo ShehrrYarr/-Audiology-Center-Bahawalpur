@@ -37,7 +37,7 @@ new #[Layout('layouts.app')] #[Title('Booking received')] class extends Componen
     }
 }; ?>
 
-<div class="relative overflow-hidden">
+<div class="relative overflow-hidden" x-data x-init="sessionStorage.removeItem('picked-services')">
     <div class="pointer-events-none absolute inset-x-0 top-0 -z-10 grid h-[30rem] place-items-center" aria-hidden="true">
         @foreach ([0, 1, 2] as $i)
             <div class="absolute size-64 rounded-full border-2 border-sea-300/50 animate-ring" style="animation-delay: {{ $i * 1.2 }}s"></div>

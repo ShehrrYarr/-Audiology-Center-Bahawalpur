@@ -18,9 +18,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f3ec">
-    <meta name="description" content="{{ __('Hearing tests, screening, hearing aids, cochlear implant care and tinnitus therapy. Book your appointment online in under a minute.') }}">
+    <meta name="description" content="{{ $description ?? __('Hearing tests, screening, hearing aids, cochlear implant care and tinnitus therapy. Book your appointment online in under a minute.') }}">
     <title>{{ isset($title) ? __($title).' · ' : '' }}{{ $labName }}</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23145a54'/%3E%3Cpath d='M11 13a6 6 0 1 1 12 0c0 3-2 4-3 5.5S19 22 19 23a3.5 3.5 0 0 1-6.5 1.6' fill='none' stroke='%23f7f3ec' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('favicon-64.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <script>document.documentElement.classList.add('js')</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -168,7 +170,7 @@
                         <x-icon name="whatsapp" />
                     </a>
                 @endif
-                <a href="{{ route('book') }}" wire:navigate class="btn-primary !px-5 !py-3">
+                <a href="{{ request()->routeIs('services.show') ? route('book', ['tests' => request()->route('slug')]) : route('book') }}" wire:navigate class="btn-primary !px-5 !py-3">
                     {{ __('Book now') }}
                 </a>
             </div>
