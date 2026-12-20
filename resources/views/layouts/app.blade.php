@@ -7,8 +7,11 @@
         ['route' => 'home', 'label' => __('Home')],
         ['route' => 'services', 'label' => __('Services')],
         ['route' => 'hearing-test', 'label' => __('Free hearing test')],
+        ['route' => 'about', 'label' => __('About us')],
+        ['route' => 'contact', 'label' => __('Contact us')],
         ['route' => 'track', 'label' => __('Track booking')],
     ];
+    $facebook = Settings::get('facebook_url');
     $whatsapp = Settings::whatsappLink();
     $phone = Settings::get('lab_phone');
 @endphp
@@ -37,12 +40,12 @@
             @keydown.escape.window="open = false"
             class="sticky top-0 z-40 transition-all duration-500"
             :class="scrolled ? 'bg-paper/85 shadow-[0_1px_0_rgba(15,36,39,.06)] backdrop-blur-xl' : 'bg-transparent'">
-        <div class="container-x flex h-16 items-center justify-between gap-3 sm:h-20">
+        <div class="container-x flex h-16 items-center justify-between gap-3 sm:h-20 xl:max-w-7xl">
             <a href="{{ route('home') }}" wire:navigate class="min-w-0 max-w-[12.5rem] sm:max-w-none" aria-label="{{ $labName }}">
                 <x-logo :name="$labName" />
             </a>
 
-            <nav class="hidden items-center gap-1 lg:flex" aria-label="{{ __('Main') }}">
+            <nav class="hidden items-center gap-1 xl:flex" aria-label="{{ __('Main') }}">
                 @foreach ($nav as $item)
                     <a href="{{ route($item['route']) }}" wire:navigate
                        @class([
@@ -67,7 +70,7 @@
                 <a href="{{ route('book') }}" wire:navigate class="btn-primary hidden !py-2.5 sm:inline-flex">
                     {{ __('Book appointment') }}
                 </a>
-                <button type="button" class="grid size-10 place-items-center rounded-full ring-1 ring-ink/10 lg:hidden"
+                <button type="button" class="grid size-10 place-items-center rounded-full ring-1 ring-ink/10 xl:hidden"
                         @click="open = true" :aria-expanded="open" aria-label="{{ __('Open menu') }}">
                     <x-icon name="menu" />
                 </button>
@@ -76,7 +79,7 @@
 
         {{-- Mobile menu --}}
         <template x-teleport="body">
-            <div x-show="open" x-cloak class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
+            <div x-show="open" x-cloak class="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true">
                 <div x-show="open" x-transition.opacity.duration.300ms class="absolute inset-0 bg-ink/40 backdrop-blur-sm" @click="open = false"></div>
                 <div x-show="open"
                      x-transition:enter="transition duration-500 ease-[cubic-bezier(.22,1,.36,1)]"
@@ -130,6 +133,8 @@
                     <li><a href="{{ route('hearing-test') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('Free hearing test') }}</a></li>
                     <li><a href="{{ route('book') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('Book appointment') }}</a></li>
                     <li><a href="{{ route('track') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('Track booking') }}</a></li>
+                    <li><a href="{{ route('about') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('About us') }}</a></li>
+                    <li><a href="{{ route('contact') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('Contact us') }}</a></li>
                 </ul>
             </div>
             <div>
@@ -146,6 +151,9 @@
                     @endif
                     @if ($whatsapp)
                         <li><a href="{{ $whatsapp }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-paper/80 hover:text-white"><x-icon name="whatsapp" class="size-4 text-[#3ddc84]" /> {{ __('Chat on WhatsApp') }}</a></li>
+                    @endif
+                    @if ($facebook)
+                        <li><a href="{{ $facebook }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-paper/80 hover:text-white"><x-icon name="facebook" class="size-4 text-[#7fb2ff]" /> {{ __('Find us on Facebook') }}</a></li>
                     @endif
                 </ul>
             </div>

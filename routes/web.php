@@ -16,6 +16,8 @@ Volt::route('/hearing-test', 'hearing-test')->name('hearing-test');
 Volt::route('/book', 'book')->name('book');
 Volt::route('/booking/{reference}', 'booking-confirmed')->name('booking.confirmed');
 Volt::route('/track', 'track')->name('track');
+Volt::route('/about', 'about')->name('about');
+Volt::route('/contact', 'contact')->name('contact');
 
 Route::get('/language/{locale}', function (Request $request, string $locale) {
     abort_unless(in_array($locale, SetLocale::SUPPORTED, true), 404);
@@ -32,6 +34,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Volt::route('/', 'admin.dashboard')->name('dashboard');
         Volt::route('/appointments', 'admin.appointments')->name('appointments');
         Volt::route('/schedule', 'admin.schedule')->name('schedule');
+        Volt::route('/messages', 'admin.messages')->name('messages');
         Volt::route('/settings', 'admin.settings')->name('settings');
 
         Route::get('/appointments/{appointment}/prescription', function (Appointment $appointment) {

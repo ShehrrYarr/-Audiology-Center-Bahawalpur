@@ -1,9 +1,11 @@
 @php
     $labName = \App\Support\Settings::labName();
+    $unreadMessages = auth()->check() ? \App\Models\ContactMessage::unread()->count() : 0;
     $nav = [
         ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'chart'],
         ['route' => 'admin.appointments', 'label' => 'Bookings', 'icon' => 'list'],
         ['route' => 'admin.schedule', 'label' => 'Schedule', 'icon' => 'calendar'],
+        ['route' => 'admin.messages', 'label' => 'Messages', 'icon' => 'message'],
         ['route' => 'admin.settings', 'label' => 'Settings', 'icon' => 'settings'],
     ];
 @endphp
@@ -37,6 +39,9 @@
                                'text-paper/60 hover:bg-white/5 hover:text-white' => ! request()->routeIs($item['route']),
                            ])>
                             <x-icon :name="$item['icon']" class="size-5" /> {{ $item['label'] }}
+                            @if ($item['route'] === 'admin.messages' && $unreadMessages)
+                                <span class="ms-auto rounded-full bg-coral-500 px-2 py-0.5 text-xs font-bold text-white">{{ $unreadMessages }}</span>
+                            @endif
                         </a>
                     @endforeach
                 </nav>
@@ -68,7 +73,7 @@
             </main>
 
             {{-- Bottom tabs (mobile) --}}
-            <nav class="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-ink/5 bg-white/95 pt-1.5 backdrop-blur lg:hidden" aria-label="Admin">
+            <nav class="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-ink/5 bg-white/95 pt-1.5 backdrop-blur lg:hidden" aria-label="Admin">
                 @foreach ($nav as $item)
                     <a href="{{ route($item['route']) }}" wire:navigate
                        @class([
@@ -76,8 +81,11 @@
                            'text-sea-700' => request()->routeIs($item['route']),
                            'text-ink/45' => ! request()->routeIs($item['route']),
                        ])>
-                        <span @class(['grid h-7 w-12 place-items-center rounded-full transition', 'bg-sea-100' => request()->routeIs($item['route'])])>
+                        <span @class(['relative grid h-7 w-12 place-items-center rounded-full transition', 'bg-sea-100' => request()->routeIs($item['route'])])>
                             <x-icon :name="$item['icon']" class="size-5" />
+                            @if ($item['route'] === 'admin.messages' && $unreadMessages)
+                                <span class="absolute -end-0.5 -top-1 min-w-4 rounded-full bg-coral-500 px-1 text-center text-[10px] leading-4 font-bold text-white">{{ $unreadMessages }}</span>
+                            @endif
                         </span>
                         {{ $item['label'] }}
                     </a>

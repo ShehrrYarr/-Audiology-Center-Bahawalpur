@@ -14,6 +14,9 @@ new #[Layout('layouts.admin')] #[Title('Settings')] class extends Component
     public string $whatsapp_number = '';
     public string $address = '';
     public string $opening_hours = '';
+    public string $facebook_url = '';
+    public string $google_review_url = '';
+    public string $maps_url = '';
 
     public string $current_password = '';
     public string $password = '';
@@ -21,7 +24,7 @@ new #[Layout('layouts.admin')] #[Title('Settings')] class extends Component
 
     public function mount(): void
     {
-        foreach (['lab_name', 'lab_phone', 'whatsapp_number', 'address', 'opening_hours'] as $key) {
+        foreach (['lab_name', 'lab_phone', 'whatsapp_number', 'address', 'opening_hours', 'facebook_url', 'google_review_url', 'maps_url'] as $key) {
             $this->{$key} = (string) Settings::get($key);
         }
     }
@@ -34,6 +37,9 @@ new #[Layout('layouts.admin')] #[Title('Settings')] class extends Component
             'whatsapp_number' => ['nullable', 'string', 'regex:/^\+?[0-9\s\-]{8,20}$/'],
             'address' => ['nullable', 'string', 'max:200'],
             'opening_hours' => ['nullable', 'string', 'max:80'],
+            'facebook_url' => ['nullable', 'url:https', 'max:300'],
+            'google_review_url' => ['nullable', 'url:https', 'max:500'],
+            'maps_url' => ['nullable', 'url:https', 'max:500'],
         ], ['whatsapp_number.regex' => 'Use the full international number, e.g. +92 300 1234567.']);
 
         Settings::set($data);
@@ -87,6 +93,24 @@ new #[Layout('layouts.admin')] #[Title('Settings')] class extends Component
             <label for="opening_hours" class="field-label">Opening hours</label>
             <input id="opening_hours" type="text" wire:model="opening_hours" class="field" placeholder="Mon – Sat, 9:00 am – 6:00 pm">
             @error('opening_hours') <p class="field-error">{{ $message }}</p> @enderror
+        </div>
+        <div>
+            <label for="maps_url" class="field-label">Google Maps link</label>
+            <input id="maps_url" type="url" wire:model="maps_url" class="field" placeholder="https://maps.app.goo.gl/…">
+            <p class="mt-1 text-xs text-ink/45">Used by the “Get directions” buttons.</p>
+            @error('maps_url') <p class="field-error">{{ $message }}</p> @enderror
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+                <label for="facebook_url" class="field-label">Facebook page link</label>
+                <input id="facebook_url" type="url" wire:model="facebook_url" class="field">
+                @error('facebook_url') <p class="field-error">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <label for="google_review_url" class="field-label">Google review link</label>
+                <input id="google_review_url" type="url" wire:model="google_review_url" class="field">
+                @error('google_review_url') <p class="field-error">{{ $message }}</p> @enderror
+            </div>
         </div>
         <div class="flex items-center justify-end gap-3">
             <span x-show="saved" x-cloak class="text-sm font-semibold text-sea-700">Saved ✓</span>
