@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 class Settings
 {
     public const DEFAULTS = [
-        'lab_name' => 'Audiology Center Bahawalpur',
+        'lab_name' => 'Audiology Centre Bahawalpur',
         'lab_phone' => '',
         'whatsapp_number' => '',
         'address' => 'Noor Mahal Road, Opposite F.G Inter College, Bahawalpur',
