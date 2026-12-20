@@ -27,6 +27,25 @@ class AboutContactTest extends TestCase
             ->assertSee('href="https://wa.me/923138747770"', false);
     }
 
+    public function test_about_page_lists_former_positions(): void
+    {
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee('Previously')
+            ->assertSeeInOrder(['Safdar Ali', 'DHQ Hospital Bahawalnagar', 'Audiology Centre Lahore', 'M. Adnan Anwar', 'Children Hospital Faisalabad', 'Audiology Centre Lahore']);
+    }
+
+    public function test_brand_logos_show_on_home_and_about(): void
+    {
+        foreach (['home', 'about'] as $page) {
+            $response = $this->get(route($page))->assertOk()->assertSee('Brands we fit');
+            foreach (['oticon', 'signia', 'rexton', 'interton', 'medel'] as $brand) {
+                $response->assertSee("images/brands/{$brand}.webp", false);
+                $this->assertFileExists(public_path("images/brands/{$brand}.webp"));
+            }
+        }
+    }
+
     public function test_about_page_in_urdu(): void
     {
         $this->withSession(['locale' => 'ur'])->get(route('about'))

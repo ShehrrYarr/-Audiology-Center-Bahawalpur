@@ -291,6 +291,9 @@ new #[Layout('layouts.app')] #[Title('Hearing tests & care')] class extends Comp
         </div>
     </section>
 
+    {{-- ───────────── Brands ───────────── --}}
+    <x-brands class="pb-20 sm:pb-28" />
+
     {{-- ───────────── Final CTA ───────────── --}}
     <section class="container-x pb-20 sm:pb-28">
         <div x-data x-intersect.once="$el.classList.add('is-visible')"

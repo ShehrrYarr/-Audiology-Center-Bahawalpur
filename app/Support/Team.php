@@ -21,6 +21,10 @@ class Team
                     'en' => ['Consultant Audiologist', 'Head of Audiology Department, Bahawal Victoria Hospital, Bahawalpur', 'Hearing Aid & Cochlear Implant Specialist'],
                     'ur' => ['کنسلٹنٹ آڈیالوجسٹ', 'سربراہ شعبۂ آڈیالوجی، بہاول وکٹوریہ ہسپتال، بہاولپور', 'آلۂ سماعت اور کوکلیئر امپلانٹ اسپیشلسٹ'],
                 ],
+                'former' => [
+                    'en' => ['Audiologist, DHQ Hospital Bahawalnagar', 'Audiologist, Audiology Centre Lahore'],
+                    'ur' => ['آڈیالوجسٹ، ڈی ایچ کیو ہسپتال بہاولنگر', 'آڈیالوجسٹ، آڈیالوجی سینٹر لاہور'],
+                ],
                 'phone' => '0300 7862185',
             ],
             [
@@ -32,6 +36,10 @@ class Team
                 'roles' => [
                     'en' => ['Consultant Audiologist', 'Head of Audiology Department, Sadiq Abbasi Hospital, Bahawalpur', 'Hearing Aid & Cochlear Implant Specialist'],
                     'ur' => ['کنسلٹنٹ آڈیالوجسٹ', 'سربراہ شعبۂ آڈیالوجی، صادق عباسی ہسپتال، بہاولپور', 'آلۂ سماعت اور کوکلیئر امپلانٹ اسپیشلسٹ'],
+                ],
+                'former' => [
+                    'en' => ['Audiologist, Children Hospital Faisalabad', 'Audiologist, Audiology Centre Lahore'],
+                    'ur' => ['آڈیالوجسٹ، چلڈرن ہسپتال فیصل آباد', 'آڈیالوجسٹ، آڈیالوجی سینٹر لاہور'],
                 ],
                 'phone' => '0313 8747770',
             ],

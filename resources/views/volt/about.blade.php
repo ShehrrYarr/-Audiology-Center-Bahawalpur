@@ -85,6 +85,19 @@ new #[Layout('layouts.app')] #[Title('About us')] class extends Component
                                 </li>
                             @endforeach
                         </ul>
+                        @if (! empty($person['former']))
+                            <div class="mt-4 border-t border-ink/8 pt-4">
+                                <p class="text-xs font-bold tracking-wide text-ink/45 uppercase">{{ __('Previously') }}</p>
+                                <ul class="mt-2 space-y-1.5">
+                                    @foreach (Team::tr($person['former']) as $role)
+                                        <li class="flex gap-2.5 text-sm leading-snug text-ink/65">
+                                            <x-icon name="clock" class="mt-0.5 size-4 shrink-0 text-ink/35" />
+                                            <span>{{ __('Former') }} {{ $role }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                         <div class="mt-4 flex flex-wrap gap-1.5" dir="ltr">
                             @foreach ($person['qualifications'] as $q)
                                 <span class="latin rounded-full bg-sea-50 px-2.5 py-1 text-xs font-semibold text-sea-800 ring-1 ring-sea-100">{{ $q }}</span>
@@ -103,6 +116,9 @@ new #[Layout('layouts.app')] #[Title('About us')] class extends Component
             @endforeach
         </div>
     </section>
+
+    {{-- Brands --}}
+    <x-brands class="py-10 sm:py-14" />
 
     {{-- Call to action --}}
     <section class="container-x pt-6 pb-32 sm:pb-20">
