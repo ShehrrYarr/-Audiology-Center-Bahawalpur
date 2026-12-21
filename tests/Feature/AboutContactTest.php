@@ -41,6 +41,9 @@ class AboutContactTest extends TestCase
             $response = $this->get(route($page))->assertOk()->assertSee('Brands we fit');
             foreach (['oticon', 'signia', 'rexton', 'interton', 'medel'] as $brand) {
                 $response->assertSee("images/brands/{$brand}.webp", false);
+            }
+            foreach (['https://www.oticon.global/', 'https://www.signia.net/en/', 'https://www.rexton.com/en/', 'https://www.interton.com/en/', 'https://www.medel.com/'] as $url) {
+                $response->assertSee('href="'.$url.'" target="_blank" rel="noopener noreferrer"', false);
                 $this->assertFileExists(public_path("images/brands/{$brand}.webp"));
             }
         }
