@@ -2,6 +2,7 @@
 
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
+use App\Models\Visit;
 use App\Services\BookingCalendar;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -37,8 +38,19 @@ new #[Layout('layouts.admin')] #[Title('Dashboard')] class extends Component
             ->get()
             ->map(fn ($r) => ['name' => json_decode($r->name, true)['en'] ?? '', 'total' => (int) $r->total]);
 
+        $visitDays = Visit::daily(14);
+
         return [
             'today' => $today,
+            'visitStats' => [
+                ['label' => 'Today'] + Visit::totals($today),
+                ['label' => 'Last 7 days'] + Visit::totals($today->subDays(6)),
+                ['label' => 'Last 30 days'] + Visit::totals($today->subDays(29)),
+                ['label' => 'All time'] + Visit::totals(),
+            ],
+            'visitDays' => $visitDays,
+            'visitMax' => max(1, $visitDays->max('visitors')),
+            'visitsSince' => ($first = Visit::min('visited_on')) ? CarbonImmutable::parse($first) : null,
             'stats' => [
                 ['label' => 'Today', 'value' => Appointment::counting()->whereDate('preferred_date', $today)->count(), 'hint' => $today->format('D j M'), 'icon' => 'calendar-check'],
                 ['label' => 'Awaiting call', 'value' => Appointment::where('status', AppointmentStatus::Pending)->whereDate('preferred_date', '>=', $today)->count(), 'hint' => 'Pending, upcoming', 'icon' => 'phone'],
@@ -77,7 +89,48 @@ new #[Layout('layouts.admin')] #[Title('Dashboard')] class extends Component
         @endforeach
     </div>
 
-    <div class="mt-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+    {{-- Website visitors --}}
+    <section class="card mt-4 p-5" aria-labelledby="visitors-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="visitors-title" class="font-semibold">Website visitors</h2>
+            <p class="text-xs text-ink/45">{{ $visitsSince ? 'Counting since '.$visitsSince->format('j M Y') : 'No visits counted yet' }}</p>
+        </div>
+
+        <div class="mt-4 grid gap-6 xl:grid-cols-[1fr_1.4fr] xl:items-end">
+            <dl class="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 xl:grid-cols-2">
+                @foreach ($visitStats as $v)
+                    <div>
+                        <dt class="text-sm font-semibold text-ink/55">{{ $v['label'] }}</dt>
+                        <dd class="font-display mt-1 text-3xl font-semibold tabular-nums">{{ number_format($v['visitors']) }}</dd>
+                        <dd class="text-xs text-ink/45">{{ number_format($v['views']) }} page {{ Str::plural('view', $v['views']) }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+
+            <div x-data="{ hover: null }">
+                <p class="text-xs font-semibold text-ink/55">Visitors per day, last 14 days</p>
+                <div class="mt-8 grid h-28 items-end gap-[2px] border-b border-ink/10 sm:gap-1.5" style="grid-template-columns: repeat({{ $visitDays->count() }}, minmax(0, 1fr))" @mouseleave="hover = null">
+                    @foreach ($visitDays as $i => $d)
+                        @php $tip = $d['date']->format('D j M').' — '.$d['visitors'].' '.Str::plural('visitor', $d['visitors']).', '.$d['views'].' '.Str::plural('view', $d['views']); @endphp
+                        <div class="relative flex h-full cursor-default items-end justify-center" @mouseenter="hover = {{ $i }}" @focus="hover = {{ $i }}" @blur="hover = null" tabindex="0" role="img" aria-label="{{ $tip }}">
+                            <div class="w-full max-w-7 rounded-t-[4px] bg-sea-600 transition-opacity"
+                                 :class="hover !== null && hover !== {{ $i }} && 'opacity-50'"
+                                 style="height: {{ $d['visitors'] ? max(3, $d['visitors'] / $visitMax * 100) : 0 }}%"></div>
+                            <div x-show="hover === {{ $i }}" x-cloak class="pointer-events-none absolute bottom-full z-10 mb-2 w-max rounded-lg bg-ink px-2.5 py-1.5 text-xs font-semibold text-paper shadow-lg {{ $i < 4 ? 'start-0' : ($i > 9 ? 'end-0' : '') }}">{{ $tip }}</div>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="mt-2 grid gap-[2px] text-center text-[10px] text-ink/45 sm:gap-1.5" style="grid-template-columns: repeat({{ $visitDays->count() }}, minmax(0, 1fr))">
+                    @foreach ($visitDays as $d)
+                        <span @class(['font-bold text-ink' => $loop->last])>{{ $d['date']->format('j') }}</span>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+        <p class="mt-4 text-xs text-ink/45">Each phone or computer counts as one visitor. Search engine bots and your own visits while logged in here are left out.</p>
+    </section>
+
+    <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr]">
         {{-- 14-day load chart --}}
         <section class="card p-5" x-data="{ hover: null }">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -148,7 +201,7 @@ new #[Layout('layouts.admin')] #[Title('Dashboard')] class extends Component
         </section>
     </div>
 
-    <div class="mt-4 grid gap-4 xl:grid-cols-2">
+    <div class="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
         {{-- Today --}}
         <section class="card p-5">
             <div class="flex items-center justify-between">

@@ -2,10 +2,12 @@
 
 use App\Http\Middleware\SetLocale;
 use App\Models\Appointment;
+use App\Models\Visit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Volt\Volt;
 
 // Public site
@@ -25,6 +27,19 @@ Route::get('/language/{locale}', function (Request $request, string $locale) {
 
     return redirect()->back(fallback: route('home'));
 })->name('language');
+
+// Visitor counter, called by app.js on each public page view
+Route::post('/visit', function (Request $request) {
+    if ($request->user()?->is_admin || Visit::isBot($request->userAgent())) {
+        return response()->noContent();
+    }
+
+    $id = $request->cookie(Visit::COOKIE);
+    $id = Str::isUuid($id) ? $id : (string) Str::uuid();
+    Visit::record($id);
+
+    return response()->noContent()->cookie(Visit::COOKIE, $id, 60 * 24 * 365);
+})->middleware('throttle:120,1')->name('visit');
 
 // Admin panel
 Route::prefix('admin')->name('admin.')->group(function () {
