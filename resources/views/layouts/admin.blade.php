@@ -6,6 +6,7 @@
         ['route' => 'admin.appointments', 'label' => 'Bookings', 'icon' => 'list'],
         ['route' => 'admin.schedule', 'label' => 'Schedule', 'icon' => 'calendar'],
         ['route' => 'admin.news', 'label' => 'News', 'icon' => 'news'],
+        ['route' => 'admin.certificates', 'label' => 'Certificates', 'short' => 'Certs', 'icon' => 'award'],
         ['route' => 'admin.messages', 'label' => 'Messages', 'icon' => 'message'],
         ['route' => 'admin.settings', 'label' => 'Settings', 'icon' => 'settings'],
     ];
@@ -66,19 +67,22 @@
             {{-- Top bar (mobile) --}}
             <header class="sticky top-0 z-30 flex h-14 items-center justify-between bg-sea-900 px-4 text-paper lg:hidden">
                 <x-logo :name="$labName" light class="scale-90 origin-left" />
-                <form method="POST" action="{{ route('admin.logout') }}">
-                    @csrf
-                    <button class="grid size-10 place-items-center rounded-full text-paper/70 hover:bg-white/10" aria-label="Log out"><x-icon name="logout" /></button>
-                </form>
+                <div class="flex items-center">
+                    <a href="{{ route('admin.settings') }}" wire:navigate @class(['grid size-10 place-items-center rounded-full hover:bg-white/10', 'bg-white/10 text-white' => request()->routeIs('admin.settings'), 'text-paper/70' => ! request()->routeIs('admin.settings')]) aria-label="Settings"><x-icon name="settings" /></a>
+                    <form method="POST" action="{{ route('admin.logout') }}">
+                        @csrf
+                        <button class="grid size-10 place-items-center rounded-full text-paper/70 hover:bg-white/10" aria-label="Log out"><x-icon name="logout" /></button>
+                    </form>
+                </div>
             </header>
 
             <main class="min-w-0 px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
                 {{ $slot }}
             </main>
 
-            {{-- Bottom tabs (mobile) --}}
+            {{-- Bottom tabs (mobile). Settings is in the top bar, to leave room for the rest --}}
             <nav class="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-ink/5 bg-white/95 pt-1.5 backdrop-blur lg:hidden" aria-label="Admin">
-                @foreach ($nav as $item)
+                @foreach (array_filter($nav, fn ($item) => $item['route'] !== 'admin.settings') as $item)
                     <a href="{{ route($item['route']) }}" wire:navigate
                        @class([
                            'flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold',
@@ -91,7 +95,7 @@
                                 <span class="absolute -end-0.5 -top-1 min-w-4 rounded-full bg-coral-500 px-1 text-center text-[10px] leading-4 font-bold text-white">{{ $unreadMessages }}</span>
                             @endif
                         </span>
-                        {{ $item['label'] }}
+                        {{ $item['short'] ?? $item['label'] }}
                     </a>
                 @endforeach
             </nav>

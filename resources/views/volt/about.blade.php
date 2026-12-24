@@ -117,6 +117,8 @@ new #[Layout('layouts.app')] #[Title('About us')] class extends Component
         </div>
     </section>
 
+    <x-certificates class="py-10 sm:py-14" />
+
     {{-- Brands --}}
     <x-brands class="py-10 sm:py-14" />
 

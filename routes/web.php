@@ -2,13 +2,16 @@
 
 use App\Http\Middleware\SetLocale;
 use App\Models\Appointment;
+use App\Models\Certificate;
 use App\Models\NewsImage;
 use App\Models\Visit;
+use App\Support\Team;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Volt\Volt;
 
 // Public site
@@ -64,6 +67,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             return response()->json(NewsImage::fromUpload($request->file('image'))->forEditor(), 201);
         })->name('news.images');
+
+        // Pictures arrive already shrunk and watermarked by the page
+        Volt::route('/certificates', 'admin.certificates')->name('certificates');
+        Route::post('/certificates', function (Request $request) {
+            $picture = fn (int $kb) => ['required', 'image', 'mimes:jpg,jpeg', "max:{$kb}", 'dimensions:max_width=4000,max_height=4000'];
+            $data = $request->validate([
+                'person' => ['required', Rule::in(array_column(Team::founders(), 'slug'))],
+                'title' => ['required', 'string', 'max:150'],
+                'image' => $picture(Certificate::MAX_KB),
+                'thumb' => $picture(Certificate::MAX_THUMB_KB),
+            ]);
+
+            return response()->json(['id' => Certificate::fromUpload($data['person'], $data['title'], $data['image'], $data['thumb'])->id], 201);
+        })->name('certificates.store');
 
         Route::get('/appointments/{appointment}/prescription', function (Appointment $appointment) {
             abort_unless($appointment->prescription_path && Storage::disk('local')->exists($appointment->prescription_path), 404);

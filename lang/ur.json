@@ -293,5 +293,15 @@
     "Link copied": "لنک کاپی ہو گیا",
     "Facebook": "فیس بک",
     "Important": "اہم",
-    "Preview: this post isn’t on the website yet. Only you can see it.": "پیش نظارہ: یہ خبر ابھی ویب سائٹ پر نہیں ہے۔ اسے صرف آپ دیکھ سکتے ہیں۔"
+    "Preview: this post isn’t on the website yet. Only you can see it.": "پیش نظارہ: یہ خبر ابھی ویب سائٹ پر نہیں ہے۔ اسے صرف آپ دیکھ سکتے ہیں۔",
+    "Certifications": "اسناد",
+    "The training behind your care.": "آپ کی دیکھ بھال کے پیچھے ہماری تربیت۔",
+    "Certificates earned by our audiologists. Tap one to see it larger.": "ہمارے آڈیالوجسٹس کی حاصل کردہ اسناد۔ بڑا دیکھنے کے لیے کسی پر ٹیپ کریں۔",
+    "Show all :count certificates": "تمام :count اسناد دیکھیں",
+    "Show fewer": "کم دکھائیں",
+    "Previous certificate": "پچھلی سند",
+    "Next certificate": "اگلی سند",
+    "Close": "بند کریں",
+    "Open certificate: :title, :name": "سند کھولیں: :title، :name",
+    "Certificate": "سند"
 }
