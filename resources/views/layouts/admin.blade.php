@@ -5,6 +5,7 @@
         ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'chart'],
         ['route' => 'admin.appointments', 'label' => 'Bookings', 'icon' => 'list'],
         ['route' => 'admin.schedule', 'label' => 'Schedule', 'icon' => 'calendar'],
+        ['route' => 'admin.news', 'label' => 'News', 'icon' => 'news'],
         ['route' => 'admin.messages', 'label' => 'Messages', 'icon' => 'message'],
         ['route' => 'admin.settings', 'label' => 'Settings', 'icon' => 'settings'],
     ];
@@ -22,6 +23,9 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <script>document.documentElement.classList.add('js')</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if (request()->routeIs('admin.news.create', 'admin.news.edit'))
+        @vite('resources/js/news-editor.js')
+    @endif
     @livewireStyles
 </head>
 <body class="min-h-dvh bg-[#f3f1ec]">
@@ -35,8 +39,8 @@
                         <a href="{{ route($item['route']) }}" wire:navigate
                            @class([
                                'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition',
-                               'bg-white/10 text-white' => request()->routeIs($item['route']),
-                               'text-paper/60 hover:bg-white/5 hover:text-white' => ! request()->routeIs($item['route']),
+                               'bg-white/10 text-white' => request()->routeIs($item['route'], $item['route'].'.*'),
+                               'text-paper/60 hover:bg-white/5 hover:text-white' => ! request()->routeIs($item['route'], $item['route'].'.*'),
                            ])>
                             <x-icon :name="$item['icon']" class="size-5" /> {{ $item['label'] }}
                             @if ($item['route'] === 'admin.messages' && $unreadMessages)
@@ -73,15 +77,15 @@
             </main>
 
             {{-- Bottom tabs (mobile) --}}
-            <nav class="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-ink/5 bg-white/95 pt-1.5 backdrop-blur lg:hidden" aria-label="Admin">
+            <nav class="safe-bottom fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-ink/5 bg-white/95 pt-1.5 backdrop-blur lg:hidden" aria-label="Admin">
                 @foreach ($nav as $item)
                     <a href="{{ route($item['route']) }}" wire:navigate
                        @class([
                            'flex flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold',
-                           'text-sea-700' => request()->routeIs($item['route']),
-                           'text-ink/45' => ! request()->routeIs($item['route']),
+                           'text-sea-700' => request()->routeIs($item['route'], $item['route'].'.*'),
+                           'text-ink/45' => ! request()->routeIs($item['route'], $item['route'].'.*'),
                        ])>
-                        <span @class(['relative grid h-7 w-12 place-items-center rounded-full transition', 'bg-sea-100' => request()->routeIs($item['route'])])>
+                        <span @class(['relative grid h-7 w-12 place-items-center rounded-full transition', 'bg-sea-100' => request()->routeIs($item['route'], $item['route'].'.*')])>
                             <x-icon :name="$item['icon']" class="size-5" />
                             @if ($item['route'] === 'admin.messages' && $unreadMessages)
                                 <span class="absolute -end-0.5 -top-1 min-w-4 rounded-full bg-coral-500 px-1 text-center text-[10px] leading-4 font-bold text-white">{{ $unreadMessages }}</span>

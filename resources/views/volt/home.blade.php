@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\NewsPost;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use Livewire\Attributes\Layout;
@@ -15,6 +16,7 @@ new #[Layout('layouts.app')] #[Title('Hearing tests & care')] class extends Comp
                 ->with('activeServices')
                 ->orderBy('sort')
                 ->get(),
+            'news' => NewsPost::published()->with('images')->latest('published_at')->latest('id')->limit(3)->get(),
             'ticker' => Service::active()->orderBy('service_category_id')->orderBy('sort')->get(),
         ];
     }
@@ -290,6 +292,24 @@ new #[Layout('layouts.app')] #[Title('Hearing tests & care')] class extends Comp
             @endforeach
         </div>
     </section>
+
+    {{-- ───────────── Latest news ───────────── --}}
+    @if ($news->isNotEmpty())
+        <section class="container-x pb-20 sm:pb-28" aria-labelledby="news-title">
+            <div class="reveal flex flex-wrap items-end justify-between gap-4" x-data x-intersect.once="$el.classList.add('is-visible')">
+                <div>
+                    <p class="eyebrow">{{ __('News') }}</p>
+                    <h2 id="news-title" class="font-display mt-4 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">{{ __('Latest from the centre') }}</h2>
+                </div>
+                <a href="{{ route('news') }}" wire:navigate class="btn-ghost">{{ __('All news') }} <x-icon name="arrow-right" class="size-4 flip-rtl" /></a>
+            </div>
+            <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($news as $post)
+                    <x-news-card :post="$post" :delay="$loop->index * 90" />
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     {{-- ───────────── Brands ───────────── --}}
     <x-brands class="pb-20 sm:pb-28" />

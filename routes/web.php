@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\SetLocale;
 use App\Models\Appointment;
+use App\Models\NewsImage;
 use App\Models\Visit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,6 +19,8 @@ Volt::route('/hearing-test', 'hearing-test')->name('hearing-test');
 Volt::route('/book', 'book')->name('book');
 Volt::route('/booking/{reference}', 'booking-confirmed')->name('booking.confirmed');
 Volt::route('/track', 'track')->name('track');
+Volt::route('/news', 'news')->name('news');
+Volt::route('/news/{slug}', 'news-post')->name('news.show');
 Volt::route('/about', 'about')->name('about');
 Volt::route('/contact', 'contact')->name('contact');
 
@@ -51,6 +54,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Volt::route('/schedule', 'admin.schedule')->name('schedule');
         Volt::route('/messages', 'admin.messages')->name('messages');
         Volt::route('/settings', 'admin.settings')->name('settings');
+        Volt::route('/news', 'admin.news')->name('news');
+        Volt::route('/news/create', 'admin.news-editor')->name('news.create');
+        Volt::route('/news/{id}/edit', 'admin.news-editor')->whereNumber('id')->name('news.edit');
+
+        // Pictures arrive already shrunk by the editor; the limit is enforced here too
+        Route::post('/news/images', function (Request $request) {
+            $request->validate(['image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.NewsImage::MAX_KB, 'dimensions:max_width=4000,max_height=4000']]);
+
+            return response()->json(NewsImage::fromUpload($request->file('image'))->forEditor(), 201);
+        })->name('news.images');
 
         Route::get('/appointments/{appointment}/prescription', function (Appointment $appointment) {
             abort_unless($appointment->prescription_path && Storage::disk('local')->exists($appointment->prescription_path), 404);

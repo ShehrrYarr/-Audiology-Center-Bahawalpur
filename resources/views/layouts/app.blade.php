@@ -7,10 +7,13 @@
         ['route' => 'home', 'label' => __('Home')],
         ['route' => 'services', 'label' => __('Services')],
         ['route' => 'hearing-test', 'label' => __('Free hearing test')],
+        ['route' => 'news', 'label' => __('News')],
         ['route' => 'about', 'label' => __('About us')],
         ['route' => 'contact', 'label' => __('Contact us')],
-        ['route' => 'track', 'label' => __('Track booking')],
+        ['route' => 'track', 'label' => __('Track booking'), 'phoneOnly' => true],
     ];
+    $pageTitle = (isset($title) ? __($title).' · ' : '').$labName;
+    $pageDescription = $description ?? __('Hearing tests, screening, hearing aids, cochlear implant care and tinnitus therapy. Book your appointment online in under a minute.');
     $facebook = Settings::get('facebook_url');
     $whatsapp = Settings::whatsappLink();
     $phone = Settings::get('lab_phone');
@@ -21,8 +24,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f7f3ec">
-    <meta name="description" content="{{ $description ?? __('Hearing tests, screening, hearing aids, cochlear implant care and tinnitus therapy. Book your appointment online in under a minute.') }}">
-    <title>{{ isset($title) ? __($title).' · ' : '' }}{{ $labName }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <title>{{ $pageTitle }}</title>
+    {{-- How a shared link looks on WhatsApp and Facebook --}}
+    <meta property="og:site_name" content="{{ $labName }}">
+    <meta property="og:type" content="{{ $pageType ?? 'website' }}">
+    <meta property="og:title" content="{{ isset($title) ? __($title) : $labName }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ $image ?? asset('images/logo-512.png') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
     <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('favicon-64.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
@@ -46,12 +56,12 @@
             </a>
 
             <nav class="hidden items-center gap-1 xl:flex" aria-label="{{ __('Main') }}">
-                @foreach ($nav as $item)
+                @foreach (array_filter($nav, fn ($item) => ! isset($item['phoneOnly'])) as $item)
                     <a href="{{ route($item['route']) }}" wire:navigate
                        @class([
                            'rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap transition xl:px-4',
-                           'bg-ink/5 text-ink' => request()->routeIs($item['route']),
-                           'text-ink/60 hover:text-ink' => ! request()->routeIs($item['route']),
+                           'bg-ink/5 text-ink' => request()->routeIs($item['route'], $item['route'].'.show'),
+                           'text-ink/60 hover:text-ink' => ! request()->routeIs($item['route'], $item['route'].'.show'),
                        ])>{{ $item['label'] }}</a>
                 @endforeach
             </nav>
@@ -133,6 +143,7 @@
                     <li><a href="{{ route('hearing-test') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('Free hearing test') }}</a></li>
                     <li><a href="{{ route('book') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('Book appointment') }}</a></li>
                     <li><a href="{{ route('track') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('Track booking') }}</a></li>
+                    <li><a href="{{ route('news') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('News') }}</a></li>
                     <li><a href="{{ route('about') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('About us') }}</a></li>
                     <li><a href="{{ route('contact') }}" wire:navigate class="text-paper/80 hover:text-white">{{ __('Contact us') }}</a></li>
                 </ul>
